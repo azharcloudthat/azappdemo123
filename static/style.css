@@ -1,0 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+
+:root {
+  color-scheme: light;
+  font-family: 'DM Sans', sans-serif;
+  color: #243330;
+  background: #edf2ef;
+  --accent: #185c54;
+  --muted: #52635f;
+  --border: #c8d6cf;
+}
+* { box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #e2eeed 0%, #f6f7f2 54%, #f4e7de 100%);
+}
+main {
+  width: min(100% - 2.5rem, 620px);
+  padding: 5rem 0;
+}
+.eyebrow {
+  margin: 0;
+  color: #a34f36;
+  font-size: .75rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+h1 {
+  margin: .7rem 0 2.75rem;
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 4rem;
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: center;
+}
+label { display: block; margin-bottom: .65rem; font-size: .875rem; font-weight: 700; }
+form { display: flex; gap: .75rem; }
+input, button { min-height: 3.5rem; border-radius: 6px; font: inherit; }
+input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #aabeb6;
+  padding: 0 1rem;
+  color: inherit;
+  background: #fff;
+  box-shadow: 0 4px 16px #274a3d0a;
+}
+input::placeholder { color: #687c73; }
+button {
+  border: 0;
+  padding: 0 1.75rem;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { background: #104840; }
+:focus-visible { outline: 3px solid #c06b43; outline-offset: 3px; }
+section { margin-top: 3rem; border-top: 1px solid var(--border); }
+h2 { margin: 1.5rem 0 .75rem; font-size: 1rem; font-weight: 700; }
+.status, .result-detail { color: var(--muted); font-size: .9rem; }
+.status { margin: 0; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { border-bottom: 1px solid var(--border); }
+.result-choice {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 1rem .5rem;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.result-choice:hover { background: #dcebe5; }
+.result-name { display: block; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+.result-detail { display: block; margin-top: .3rem; overflow-wrap: anywhere; }
+.weather-location { margin: 1rem 0 .25rem; font-weight: 700; }
+.weather-temperature { margin: 0; font-family: 'DM Serif Display', Georgia, serif; font-size: 3rem; }
+.weather-description { margin: .25rem 0; font-size: 1.1rem; }
+.weather-details { color: var(--muted); line-height: 1.6; }
+footer { margin-top: 4rem; color: var(--muted); font-size: .75rem; text-align: center; }
+footer a { color: inherit; text-underline-offset: 3px; }
+footer a:hover { color: var(--accent); }
+@media (max-width: 440px) {
+  main { padding: 3rem 0; }
+  h1 { margin-bottom: 2rem; font-size: 3rem; }
+  form { flex-direction: column; }
+  button { width: 100%; }
+  section { margin-top: 2.5rem; }
+  footer { margin-top: 3rem; }
+}

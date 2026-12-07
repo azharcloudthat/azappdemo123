@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather Dashboard</title>
+  <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Weather dashboard</p>
+    <h1>Check the weather.</h1>
+
+    <label for="city">City or postal code</label>
+    <form id="search-form" action="/weather" method="get">
+      <input id="city" name="city" type="search" placeholder="e.g. London" minlength="2" maxlength="100" required>
+      <button type="submit">Search</button>
+    </form>
+
+    <section id="weather" aria-labelledby="weather-heading" hidden>
+      <h2 id="weather-heading">Current weather</h2>
+      <p class="status" id="weather-status" role="status" aria-live="polite"></p>
+      <div id="weather-content" hidden>
+        <p id="weather-location" class="weather-location"></p>
+        <p id="weather-temperature" class="weather-temperature"></p>
+        <p id="weather-description" class="weather-description"></p>
+        <p id="weather-details" class="weather-details"></p>
+      </div>
+    </section>
+
+    <footer>Location data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> and <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>.</footer>
+  </main>
+  <script src="../static/app.js"></script>
+  <script>
+    const form = document.getElementById('search-form');
+    const city = document.getElementById('city');
+    const weatherSection = document.getElementById('weather');
+    const weatherStatus = document.getElementById('weather-status');
+    const weatherContent = document.getElementById('weather-content');
+    let weatherRequest;
+
+    const descriptions = {
+      0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+      45: 'Fog', 48: 'Rime fog', 51: 'Light drizzle', 53: 'Moderate drizzle',
+      55: 'Dense drizzle', 56: 'Light freezing drizzle', 57: 'Dense freezing drizzle',
+      61: 'Light rain', 63: 'Moderate rain', 65: 'Heavy rain',
+      66: 'Light freezing rain', 67: 'Heavy freezing rain',
+      71: 'Light snow', 73: 'Moderate snow', 75: 'Heavy snow', 77: 'Snow grains',
+      80: 'Light rain showers', 81: 'Moderate rain showers', 82: 'Heavy rain showers',
+      85: 'Light snow showers', 86: 'Heavy snow showers',
+      95: 'Thunderstorm', 96: 'Thunderstorm with light hail', 99: 'Thunderstorm with heavy hail'
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const name = city.value.trim();
+      if (weatherRequest) weatherRequest.abort();
+      if (name.length < 2) {
+        weatherSection.hidden = false;
+        weatherContent.hidden = true;
+        weatherStatus.textContent = 'Enter at least two characters.';
+        return;
+      }
+
+      const request = new AbortController();
+      weatherRequest = request;
+      weatherSection.hidden = false;
+      weatherContent.hidden = true;
+      weatherStatus.textContent = 'Loading weather...';
+      weatherSection.scrollIntoView({ block: 'nearest' });
+
+      try {
+        const data = await getWeather(name, { signal: request.signal });
+        if (weatherRequest !== request) return;
+        const location = data.location;
+        const current = data.forecast.current || {};
+        const format = (value, unit) => typeof value === 'number' && Number.isFinite(value) ? `${Math.round(value)}${unit}` : 'Unavailable';
+        document.getElementById('weather-location').textContent = [location.name, location.admin1, location.country].filter(Boolean).join(', ');
+        document.getElementById('weather-temperature').textContent = format(current.temperature_2m, '\u00b0C');
+        document.getElementById('weather-description').textContent = descriptions[current.weather_code] || 'Conditions unavailable';
+        document.getElementById('weather-details').textContent = `Feels like ${format(current.apparent_temperature, '\u00b0C')} | Humidity ${format(current.relative_humidity_2m, '%')} | Wind ${format(current.wind_speed_10m, ' km/h')}`;
+        weatherStatus.textContent = '';
+        weatherContent.hidden = false;
+      } catch (error) {
+        if (error.name !== 'AbortError' && weatherRequest === request) {
+          weatherStatus.textContent = error.message || 'Weather is unavailable. Please try again.';
+        }
+      }
+    });
+  </script>
+</body>
+</html>
